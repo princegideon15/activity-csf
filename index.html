@@ -272,6 +272,22 @@ input[id$="-school"]::placeholder{color:var(--muted);opacity:.85;font-weight:400
 .sum-t thead th{position:sticky;top:0;background:var(--tint);z-index:1}
 .sum-t .sdel{width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.15);color:inherit;font-size:1.1rem;line-height:1;cursor:pointer}
 .sum-t .sdel:hover{background:var(--err);color:#fff}
+.pcw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.pie{width:160px;height:160px;flex:none;animation:pieIn .8s cubic-bezier(.2,.9,.3,1) both}
+.pie path,.pie circle{stroke:var(--card);stroke-width:2}
+@keyframes pieIn{from{transform:scale(.8) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.lg{list-style:none;margin:0;padding:0;display:grid;gap:7px;font-size:.9rem;flex:1 1 150px;min-width:0}
+.lg li{display:grid;grid-template-columns:14px 1fr auto;gap:8px;align-items:center}
+.lg i{width:14px;height:14px;border-radius:4px;display:block}
+.lg b{white-space:nowrap}
+.cols{display:flex;gap:8px;align-items:flex-end}
+.col{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+.plot{height:162px;width:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:3px;border-bottom:2px solid var(--line)}
+.cv{font-weight:800;font-size:.85rem;line-height:1.1;text-align:center}
+.cv small{display:block;font-weight:600;color:var(--muted);font-size:.7rem}
+.cb{display:block;width:100%;max-width:56px;height:0;border-radius:8px 8px 0 0;background:var(--c,var(--accent));transition:height .8s cubic-bezier(.2,.8,.2,1)}
+.cl{margin-top:6px;font-size:.75rem;color:var(--muted);text-align:center;line-height:1.15;word-break:break-word}
+@media (prefers-reduced-motion:reduce){.pie{animation:none}.cb{transition:none}}
 .sum-note{margin:0;color:var(--muted);font-size:.85rem}
 .sum-empty{padding:36px 16px;text-align:center;font-weight:700;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
 @media (prefers-reduced-motion:reduce){.bar>i{transition:none}}
@@ -761,6 +777,15 @@ const ANSL=[["I loved it!","Gustong-gusto ko ito!","#43a047"],["It was okay","Ay
 const bandOf=x=>x>=2.5?0:x>=2?1:x>=1.5?2:3,pc=(n,t)=>t?Math.round(n/t*1000)/10:0,mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0,curRows=()=>sumF=="all"?subs:subs.filter(r=>r.id==sumF);
 function calcStats(rows){const ages=rows.map(r=>+r.age).filter(a=>a>0),all=rows.flatMap(r=>r.ans),gC={};rows.forEach(r=>{const k=r.sex||"";gC[k]=(gC[k]||0)+1});const rC=[0,0,0,0];rows.forEach(r=>rC[bandOf(+r.score)]++);
 return{n:rows.length,ages,all,aC:[0,1,2].map(k=>all.filter(a=>a==k).length),ms:mean(rows.map(r=>+r.score)),gC,bC:AGEB.map(b=>ages.filter(a=>a>=b[1]&&a<=b[2]).length),rC}}
+const PALA=["#2b3990","#e07a1f","#26a69a","#ab47bc","#8d6e63","#5c6bc0","#ef5350"],gcol=k=>k=="Male"?"#2b3990":k=="Female"?"#e07a1f":"#9e9e9e";
+function chartData(rows){const S=calcStats(rows);return{S,gender:Object.entries(S.gC).sort((a,b)=>b[1]-a[1]).map(([k,c])=>({k,l:k||"Not specified",n:c,c:gcol(k)})),age:AGEB.map((b,i)=>({l:b[0],n:S.bC[i],c:PALA[i%PALA.length]})),ans:ANSL.map((a,k)=>({l:a[0],tl:a[1],n:S.aC[k],c:a[2]})),lev:BANDS.map((b,i)=>({l:b[0],tl:b[1],n:S.rC[i],c:b[3]}))}}
+function sliceAngles(items){const t=items.reduce((a,x)=>a+x.n,0);let a=-Math.PI/2;return items.map(x=>{const f=t?x.n/t:0,a0=a;a+=f*2*Math.PI;return{x,f,a0,a1:a}})}
+function pieSvg(items,lab){const R=76,C=80,sl=sliceAngles(items).filter(q=>q.x.n>0);let body="",tx="";
+if(!sl.length)body=`<circle cx="${C}" cy="${C}" r="${R}" style="fill:var(--tint)"/>`;
+else if(sl.length==1)body=`<circle cx="${C}" cy="${C}" r="${R}" fill="${sl[0].x.c}"><title>${esc(sl[0].x.l)}: ${sl[0].x.n} (100%)</title></circle>`;
+else body=sl.map(q=>{const x0=C+R*Math.cos(q.a0),y0=C+R*Math.sin(q.a0),x1=C+R*Math.cos(q.a1),y1=C+R*Math.sin(q.a1),lg=q.a1-q.a0>Math.PI?1:0;return`<path d="M${C} ${C}L${x0.toFixed(2)} ${y0.toFixed(2)}A${R} ${R} 0 ${lg} 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${q.x.c}"><title>${esc(q.x.l)}: ${q.x.n} (${Math.round(q.f*1000)/10}%)</title></path>`}).join("");
+tx=sl.filter(q=>q.f>=.07).map(q=>{const m=(q.a0+q.a1)/2,r=sl.length==1?0:R*.62;return`<text x="${(C+r*Math.cos(m)).toFixed(1)}" y="${(C+r*Math.sin(m)+4).toFixed(1)}" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" pointer-events="none">${Math.round(q.f*100)}%</text>`}).join("");
+return`<svg class="pie" viewBox="0 0 160 160" role="img" aria-label="${esc(lab)}">${body}${tx}</svg>`}
 const barRow=(lab,n,t,col,txt,wide)=>`<div class="br${wide?" w":""}"><span class="bl">${lab}</span><div class="bar"><i data-w="${pc(n,t)}"${col?` style="--c:${col}"`:""}></i></div><span class="bv">${txt!=null?txt:n+" · "+pc(n,t)+"%"}</span></div>`;
 const gLab=g=>g=="Male"?L("Male","Lalaki"):g=="Female"?L("Female","Babae"):g?esc(String(g)):L("Not specified","Hindi tinukoy");
 const scCol=x=>BANDS[bandOf(x)][3];
@@ -771,16 +796,19 @@ const rows=curRows(),n=rows.length;
 if(!subs.length){body.innerHTML=`<div class="sum-empty">${L("No submitted feedback yet. Entries appear here after someone presses SUBMIT, or you can import CSF PDF files with the Import PDF button.","Wala pang naisumiteng feedback. Lalabas dito ang mga entry kapag may nag-SUBMIT, o maaari kang mag-import ng CSF PDF gamit ang Import PDF.")}</div>`;return}
 if(!n){body.innerHTML=`<div class="sum-empty">${L("No submissions for this activity yet.","Wala pang isinumite para sa aktibidad na ito.")}</div>`;return}
 const S=calcStats(rows),{ages,all,aC,ms,gC,bC,rC}=S,kp=(l,v)=>`<div class="kpi"><small>${l}</small><strong>${v}</strong></div>`;
-const gCard=`<div class="sc2"><h3>${L("Gender","Kasarian")}</h3>${Object.entries(gC).sort((a,b)=>b[1]-a[1]).map(([k,c])=>barRow(gLab(k),c,n)).join("")}</div>`;
-const aCard=`<div class="sc2"><h3>${L("Age groups","Mga pangkat ng edad")}</h3>${AGEB.map((b,i)=>barRow(b[0],bC[i],ages.length)).join("")}${ages.length?`<p class="sum-note">${L("Youngest","Pinakabata")}: ${Math.min(...ages)} · ${L("Oldest","Pinakamatanda")}: ${Math.max(...ages)}</p>`:""}</div>`;
-const sCard=`<div class="sc2"><h3>${L("Satisfaction (all answers)","Kasiyahan (lahat ng sagot)")}</h3>${ANSL.map((a,k)=>barRow(L(a[0],a[1]),aC[k],all.length,a[2])).join("")}</div>`;
-const bCard=`<div class="sc2"><h3>${L("Respondents by satisfaction level","Mga respondent ayon sa antas ng kasiyahan")}</h3>${BANDS.map((b,i)=>barRow(b[2]+" "+L(b[0],b[1]),rC[i],n,b[3])).join("")}</div>`;
+const CD=chartData(rows),legend=(items,lf,t)=>`<ul class="lg">${items.map(x=>`<li><i style="background:${x.c}"></i><span>${lf(x)}</span><b>${x.n} · ${pc(x.n,t)}%</b></li>`).join("")}</ul>`;
+const cv=(items,lf,t,mx,vf)=>{const m=mx||Math.max(1,...items.map(q=>q.n));return`<div class="cols">${items.map(x=>`<div class="col"><div class="plot"><span class="cv">${vf?vf(x):x.n+"<small>"+Math.round(pc(x.n,t))+"%</small>"}</span><i class="cb" data-h="${Math.round(x.n/m*118)}" style="--c:${x.c}"></i></div><span class="cl">${lf(x)}</span></div>`).join("")}</div>`};
+const gCard=`<div class="sc2"><h3>${L("Gender","Kasarian")}</h3><div class="pcw">${pieSvg(CD.gender,"Gender")}${legend(CD.gender,x=>gLab(x.k),n)}</div></div>`;
+const aCard=`<div class="sc2"><h3>${L("Age groups","Mga pangkat ng edad")}</h3><div class="pcw">${pieSvg(CD.age,"Age groups")}${legend(CD.age,x=>x.l,ages.length)}</div>${ages.length?`<p class="sum-note">${L("Youngest","Pinakabata")}: ${Math.min(...ages)} · ${L("Oldest","Pinakamatanda")}: ${Math.max(...ages)}</p>`:""}</div>`;
+const abCard=`<div class="sc2"><h3>${L("Age distribution","Distribusyon ng edad")}</h3>${cv(CD.age,x=>x.l,ages.length)}</div>`;
+const sCard=`<div class="sc2"><h3>${L("Satisfaction (all answers)","Kasiyahan (lahat ng sagot)")}</h3>${cv(CD.ans,x=>L(x.l,x.tl),all.length)}</div>`;
+const bCard=`<div class="sc2"><h3>${L("Respondents by satisfaction level","Mga respondent ayon sa antas ng kasiyahan")}</h3>${cv(CD.lev,x=>L(x.l,x.tl),n)}</div>`;
 let xCard="";
-if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)xCard=`<div class="sc2"><h3>${L("Average score by activity","Average na iskor kada aktibidad")}</h3>${ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return barRow(FORMS[id].tab,m,3,scCol(m),m.toFixed(2)+" · n="+rr.length)}).join("")}</div>`}
+if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)xCard=`<div class="sc2"><h3>${L("Average score by activity","Average na iskor kada aktibidad")}</h3>${cv(ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return{l:FORMS[id].tab,n:m,c:scCol(m),k:rr.length}}),x=>esc(x.l)+"<br>n="+x.k,0,3,x=>x.n.toFixed(2))}</div>`}
 else if(FORMS[sumF]){xCard=`<div class="sc2" style="grid-column:1/-1"><h3>${L("Average score per question","Average na iskor kada tanong")}</h3>${FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return barRow(L(q[0],q[1]),m,3,scCol(m),m.toFixed(2),true)}).join("")}</div>`}
 const tb=rows.map((r,i)=>`<tr><td>${n-i}</td><td>${new Date(r.ts).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc((FORMS[r.id]||{}).tab||String(r.id))}</td><td>${r.name?esc(String(r.name)):"—"}</td><td>${r.age||"—"}</td><td>${gLab(r.sex)}</td><td class="sch">${esc(String(r.school||""))}</td><td><b>${BANDS[bandOf(+r.score)][2]} ${(+r.score).toFixed(2)}</b></td><td><button type="button" class="sdel" data-sdel="${r.ts}" aria-label="${M("Delete entry","Burahin ang entry")}">×</button></td></tr>`).join("");
-body.innerHTML=`<div class="kpis">${kp(L("Submissions","Mga isinumite"),n)}${kp(L("Average score","Average na iskor"),ms.toFixed(2)+" / 3")}${kp(L("Loved it","Gustong-gusto"),pc(aC[0],all.length)+"%")}${kp(L("Average age","Average na edad"),ages.length?mean(ages).toFixed(1):"—")}</div><div class="stats">${gCard}${aCard}${sCard}${bCard}${xCard}</div><p class="sum-note">${L("Score: I loved it = 3, It was okay = 2, Not so much = 1. A respondent's score is the average of their answers. Levels: 2.5–3 very satisfied, 2–2.49 satisfied, 1.5–1.99 neutral, below 1.5 dissatisfied.","Iskor: Gustong-gusto ko ito = 3, Ayos lang = 2, Hindi masyado = 1. Ang iskor ng respondent ay ang average ng kanyang mga sagot. Antas: 2.5–3 lubos na nasiyahan, 2–2.49 nasiyahan, 1.5–1.99 neutral, mas mababa sa 1.5 hindi nasiyahan.")}</p><h3 class="sum-h3">${L("All submissions","Lahat ng isinumite")} (${n})</h3><div class="sum-t"><table><thead><tr><th>#</th><th>${L("Submitted","Isinumite")}</th><th>${L("Activity","Aktibidad")}</th><th>${L("Name","Pangalan")}</th><th>${L("Age","Edad")}</th><th>${L("Gender","Kasarian")}</th><th>${L("School / Organization","Paaralan / Organisasyon")}</th><th>${L("Score","Iskor")}</th><th></th></tr></thead><tbody>${tb}</tbody></table></div>`;
-requestAnimationFrame(()=>requestAnimationFrame(()=>body.querySelectorAll(".bar>i").forEach(i=>i.style.width=i.dataset.w+"%")))}
+body.innerHTML=`<div class="kpis">${kp(L("Submissions","Mga isinumite"),n)}${kp(L("Average score","Average na iskor"),ms.toFixed(2)+" / 3")}${kp(L("Loved it","Gustong-gusto"),pc(aC[0],all.length)+"%")}${kp(L("Average age","Average na edad"),ages.length?mean(ages).toFixed(1):"—")}</div><div class="stats">${gCard}${aCard}${abCard}${sCard}${bCard}${xCard}</div><p class="sum-note">${L("Score: I loved it = 3, It was okay = 2, Not so much = 1. A respondent's score is the average of their answers. Levels: 2.5–3 very satisfied, 2–2.49 satisfied, 1.5–1.99 neutral, below 1.5 dissatisfied.","Iskor: Gustong-gusto ko ito = 3, Ayos lang = 2, Hindi masyado = 1. Ang iskor ng respondent ay ang average ng kanyang mga sagot. Antas: 2.5–3 lubos na nasiyahan, 2–2.49 nasiyahan, 1.5–1.99 neutral, mas mababa sa 1.5 hindi nasiyahan.")}</p><h3 class="sum-h3">${L("All submissions","Lahat ng isinumite")} (${n})</h3><div class="sum-t"><table><thead><tr><th>#</th><th>${L("Submitted","Isinumite")}</th><th>${L("Activity","Aktibidad")}</th><th>${L("Name","Pangalan")}</th><th>${L("Age","Edad")}</th><th>${L("Gender","Kasarian")}</th><th>${L("School / Organization","Paaralan / Organisasyon")}</th><th>${L("Score","Iskor")}</th><th></th></tr></thead><tbody>${tb}</tbody></table></div>`;
+requestAnimationFrame(()=>requestAnimationFrame(()=>{body.querySelectorAll(".bar>i").forEach(i=>i.style.width=i.dataset.w+"%");body.querySelectorAll(".cb").forEach(i=>i.style.height=i.dataset.h+"px")}))}
 /* --- export the summary as a PDF (also re-importable) --- */
 async function exportSumPdf(){const rows=curRows(),msg=$("#sumMsg");if(!rows.length){msg.textContent=M("Nothing to export yet.","Wala pang maie-export.");return}
 if(!window.PDFLib){msg.textContent=M("The PDF tool did not load. Please reload the page.","Hindi nag-load ang PDF tool. I-reload ang page.");return}
@@ -797,10 +825,16 @@ T("Average score: "+S.ms.toFixed(2)+" / 3     Loved it: "+pc(S.aC[0],S.all.lengt
 T("Score: I loved it = 3, It was okay = 2, Not so much = 1 (respondent score = average of answers).",MG,y,8,F,mut);y-=22;
 const chart=(title,items)=>{need(22+items.length*15);T(title,MG,y,11,B,acc);y-=15;items.forEach(([lab,n,t,col,txt])=>{pg.drawRectangle({x:MG+110,y:y-2,width:260,height:9,color:rgb(.92,.93,.97)});const w=260*(t?Math.min(1,n/t):0);if(w>0)pg.drawRectangle({x:MG+110,y:y-2,width:w,height:9,color:col||acc});T(cut(lab,F,9,104),MG,y,9);T(txt!=null?txt:n+" ("+pc(n,t)+"%)",MG+378,y,9,B);y-=15});y-=8};
 const hx=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
-chart("Gender",Object.entries(S.gC).sort((a,b)=>b[1]-a[1]).map(([k,c])=>[k||"Not specified",c,S.n]));
-chart("Age groups",AGEB.map((b,i)=>[b[0],S.bC[i],S.ages.length]));
-chart("Satisfaction (all answers)",ANSL.map((a,k)=>[a[0],S.aC[k],S.all.length,hx(a[2])]));
-chart("Respondents by satisfaction level",BANDS.map((b,i)=>[b[0],S.rC[i],S.n,hx(b[3])]));
+const CD=chartData(rows);
+const pieBlock=(title,items)=>{const R=46,h=Math.max(R*2+18,items.length*14+18);need(h+26);T(title,MG,y,11,B,acc);y-=14;const cx=MG+R+6,cy=y-R-4,tot=items.reduce((q,z)=>q+z.n,0),sl=sliceAngles(items).filter(q=>q.x.n>0);
+ if(!sl.length)pg.drawCircle({x:cx,y:cy,size:R,color:rgb(.92,.93,.97)});else if(sl.length==1)pg.drawCircle({x:cx,y:cy,size:R,color:hx(sl[0].x.c)});
+ else sl.forEach(q=>{const x0=R*Math.cos(q.a0),y0=R*Math.sin(q.a0),x1=R*Math.cos(q.a1),y1=R*Math.sin(q.a1),lg=q.a1-q.a0>Math.PI?1:0;pg.drawSvgPath("M0 0 L"+x0.toFixed(2)+" "+y0.toFixed(2)+" A"+R+" "+R+" 0 "+lg+" 1 "+x1.toFixed(2)+" "+y1.toFixed(2)+" Z",{x:cx,y:cy,color:hx(q.x.c),borderColor:rgb(1,1,1),borderWidth:1})});
+ items.forEach((q,i)=>{const ly=y-8-i*14;pg.drawRectangle({x:MG+R*2+30,y:ly-1,width:8,height:8,color:hx(q.c)});T(cut(q.l,F,9,150),MG+R*2+44,ly,9);T(q.n+" ("+pc(q.n,tot)+"%)",MG+R*2+210,ly,9,B)});y-=h+10};
+const colBlock=(title,items,max)=>{need(170);T(title,MG,y,11,B,acc);y-=14;const n=items.length,cw=(W-2*MG)/n,bw=Math.min(46,cw-10),base=y-122,mx=max||Math.max(1,...items.map(q=>q.n)),tot=items.reduce((q,z)=>q+z.n,0);
+ pg.drawLine({start:{x:MG,y:base},end:{x:W-MG,y:base},thickness:1,color:rgb(.82,.84,.9)});
+ items.forEach((q,i)=>{const cx=MG+cw*i+cw/2,h=q.n/mx*84;if(q.n>0)pg.drawRectangle({x:cx-bw/2,y:base,width:bw,height:h,color:hx(q.c)});const vt=q.txt||String(q.n),sb=q.sub||Math.round(pc(q.n,tot))+"%";T(vt,cx-wd(vt,B,9)/2,base+h+13,9,B);T(sb,cx-wd(sb,F,7.5)/2,base+h+4,7.5,F,mut);const lb=cut(q.l,F,8,cw-4);T(lb,cx-wd(lb,F,8)/2,base-12,8,F,mut)});y-=154};
+pieBlock("Gender",CD.gender);pieBlock("Age groups",CD.age);colBlock("Age distribution",CD.age);colBlock("Satisfaction (all answers)",CD.ans);colBlock("Respondents by satisfaction level",CD.lev);
+if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)colBlock("Average score by activity",ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return{l:FORMS[id].tab,n:m,c:scCol(m),txt:m.toFixed(2),sub:"n="+rr.length}}),3)}
 if(FORMS[sumF])chart("Average score per question",FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return[q[0],m,3,hx(scCol(m)),m.toFixed(2)]}));
 const cols=[["#",24],["Submitted",76],["Activity",50],["Name",88],["Age",26],["Gender",44],["School / Organization",150],["Score",42]];
 const head=()=>{let x=MG;pg.drawRectangle({x:MG-2,y:y-4,width:W-2*MG+4,height:14,color:rgb(.92,.93,.97)});cols.forEach(([h,w])=>{T(h,x,y,8.5,B);x+=w});y-=16};
@@ -812,30 +846,37 @@ const bytes=await doc.save(),u=URL.createObjectURL(new Blob([bytes],{type:"appli
 msg.textContent=M("Summary exported as PDF.","Na-export ang buod bilang PDF.")}catch(e){msg.textContent=M("Could not export the PDF. Please try again.","Hindi na-export ang PDF. Subukan muli.")}}
 /* --- download the statistics graphs as one report image (PNG) --- */
 function exportGraphsPng(){const rows=curRows(),msg=$("#sumMsg");if(!rows.length){msg.textContent=M("Nothing to download yet.","Wala pang made-download.");return}
-try{const S=calcStats(rows),act=sumF=="all"?"All activities":(FORMS[sumF]||{}).name||"",SC=2,W=1200,P=40,G=20,CW=(W-2*P-G)/2,NAVY="#2b3990";
-const mk=(title,items,full)=>({title,items,full:!!full,h:48+items.length*(full?46:30)+12});
+try{const CD=chartData(rows),S=CD.S,act=sumF=="all"?"All activities":(FORMS[sumF]||{}).name||"",SC=2,W=1200,P=40,G=20,CW=(W-2*P-G)/2,NAVY="#2b3990";
 const val=(n,t)=>n+" ("+pc(n,t)+"%)";
-const cards=[mk("Gender",Object.entries(S.gC).sort((a,b)=>b[1]-a[1]).map(([k,c])=>[k||"Not specified",c,S.n,NAVY,val(c,S.n)])),
-mk("Age groups",AGEB.map((b,i)=>[b[0],S.bC[i],S.ages.length,NAVY,val(S.bC[i],S.ages.length)])),
-mk("Satisfaction (all answers)",ANSL.map((a,k)=>[a[0],S.aC[k],S.all.length,a[2],val(S.aC[k],S.all.length)])),
-mk("Respondents by satisfaction level",BANDS.map((b,i)=>[b[0],S.rC[i],S.n,b[3],val(S.rC[i],S.n)]))];
-if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)cards.push(mk("Average score by activity",ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return[FORMS[id].tab,m,3,scCol(m),m.toFixed(2)+" (n="+rr.length+")"]})))}
-else if(FORMS[sumF])cards.push(mk("Average score per question",FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return[q[0],m,3,scCol(m),m.toFixed(2)]}),true));
-const colY=[150,150];cards.filter(c=>!c.full).forEach(c=>{const k=colY[0]<=colY[1]?0:1;c.x=P+k*(CW+G);c.y=colY[k];c.w=CW;colY[k]+=c.h+G});
+const cards=[{t:"pie",title:"Gender",items:CD.gender},{t:"pie",title:"Age groups",items:CD.age},{t:"col",title:"Age distribution",items:CD.age},{t:"col",title:"Satisfaction (all answers)",items:CD.ans},{t:"col",title:"Respondents by satisfaction level",items:CD.lev}];
+if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)cards.push({t:"col",title:"Average score by activity",max:3,items:ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return{l:FORMS[id].tab,n:m,c:scCol(m),txt:m.toFixed(2),sub:"n="+rr.length}})})}
+else if(FORMS[sumF])cards.push({t:"bars",full:true,title:"Average score per question",items:FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return[q[0],m,3,scCol(m),m.toFixed(2)]})});
+cards.forEach(c=>{c.h=c.t=="pie"?Math.max(210,74+c.items.length*24+14):c.t=="col"?292:48+c.items.length*46+12});
+const colY=[188,188];cards.filter(c=>!c.full).forEach(c=>{const k=colY[0]<=colY[1]?0:1;c.x=P+k*(CW+G);c.y=colY[k];c.w=CW;colY[k]+=c.h+G});
 let y=Math.max(colY[0],colY[1]);cards.filter(c=>c.full).forEach(c=>{c.x=P;c.y=y;c.w=W-2*P;y+=c.h+G});
 const H=y+34,cv=document.createElement("canvas");cv.width=W*SC;cv.height=H*SC;const x=cv.getContext("2d");x.scale(SC,SC);
 const FONT="Arial, Helvetica, sans-serif",rr=(a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()};
 const txt=(t,a,b,sz,wt,col,al)=>{x.font=wt+" "+sz+"px "+FONT;x.fillStyle=col;x.textAlign=al||"left";x.textBaseline="alphabetic";x.fillText(t,a,b)};
 const fit=(t,mw,sz,wt)=>{x.font=wt+" "+sz+"px "+FONT;t=String(t);if(x.measureText(t).width<=mw)return t;while(t.length>1&&x.measureText(t+"…").width>mw)t=t.slice(0,-1);return t+"…"};
+const wrap2=(t,mw,sz)=>{x.font="400 "+sz+"px "+FONT;const w=String(t).split(" "),l=["",""];let k=0;w.forEach(q=>{const tr=(l[k]?l[k]+" ":"")+q;if(x.measureText(tr).width>mw&&l[k]&&k==0){k=1;l[1]=q}else l[k]=tr});return l};
 x.fillStyle="#fff";x.fillRect(0,0,W,H);
 txt("NRCP – Submitted CSF Summary",P,56,28,"700",NAVY);
 txt(act+"  ·  "+S.n+" submission"+(S.n==1?"":"s")+"  ·  Generated "+new Date().toLocaleString(),P,82,14,"400","#6b6f85");
 const kp=[["Submissions",String(S.n)],["Average score",S.ms.toFixed(2)+" / 3"],["Loved it",pc(S.aC[0],S.all.length)+"%"],["Average age",S.ages.length?mean(S.ages).toFixed(1):"–"]],kw=(W-2*P-3*G)/4;
-kp.forEach((k,i)=>{const a=P+i*(kw+G);rr(a,98,kw,48,12);x.fillStyle="#eef0fa";x.fill();txt(k[0],a+14,118,12,"700","#6b6f85");txt(k[1],a+14,142,22,"700",NAVY)});
+kp.forEach((k,i)=>{const a=P+i*(kw+G);rr(a,100,kw,64,12);x.fillStyle="#eef0fa";x.fill();txt(k[0],a+16,124,12,"700","#6b6f85");txt(k[1],a+16,152,24,"700",NAVY)});
 cards.forEach(c=>{rr(c.x,c.y,c.w,c.h,14);x.fillStyle="#fff";x.fill();x.lineWidth=1.5;x.strokeStyle="#d9dcec";x.stroke();txt(c.title,c.x+16,c.y+30,16,"700",NAVY);
-c.items.forEach((it,i)=>{const[lab,n,t,col,vt]=it,vw=110;let by;
-if(c.full){const ly=c.y+60+i*46;txt(fit(lab,c.w-32,13,"400"),c.x+16,ly,13,"400","#232640");by=ly+10;const bw=c.w-32-vw;rr(c.x+16,by,bw,12,6);x.fillStyle="#eceef8";x.fill();const w=bw*(t?Math.min(1,n/t):0);if(w>0){rr(c.x+16,by,Math.max(w,12),12,6);x.fillStyle=col;x.fill()}txt(vt,c.x+c.w-16,by+11,13,"700","#232640","right")}
-else{const ly=c.y+64+i*30;txt(fit(lab,150,13,"400"),c.x+16,ly,13,"400","#232640");const bx=c.x+176,bw=c.w-176-16-vw;rr(bx,ly-11,bw,12,6);x.fillStyle="#eceef8";x.fill();const w=bw*(t?Math.min(1,n/t):0);if(w>0){rr(bx,ly-11,Math.max(w,12),12,6);x.fillStyle=col;x.fill()}txt(vt,c.x+c.w-16,ly,13,"700","#232640","right")}})});
+const tot=c.items.reduce((a,q)=>a+(q.n||0),0);
+if(c.t=="pie"){const R=70,cx=c.x+16+R+4,cy=c.y+54+R,sl=sliceAngles(c.items).filter(q=>q.x.n>0);
+ if(!sl.length){x.beginPath();x.arc(cx,cy,R,0,7);x.fillStyle="#eceef8";x.fill()}
+ else sl.forEach(q=>{x.beginPath();x.moveTo(cx,cy);if(sl.length==1)x.arc(cx,cy,R,0,Math.PI*2);else x.arc(cx,cy,R,q.a0,q.a1);x.closePath();x.fillStyle=q.x.c;x.fill();x.lineWidth=2;x.strokeStyle="#fff";x.stroke()});
+ sl.filter(q=>q.f>=.07).forEach(q=>{const m=(q.a0+q.a1)/2,r=sl.length==1?0:R*.62;txt(Math.round(q.f*100)+"%",cx+r*Math.cos(m),cy+r*Math.sin(m)+5,14,"700","#fff","center")});
+ const lx=c.x+16+2*R+34;c.items.forEach((it,i)=>{const ly=c.y+74+i*24;rr(lx,ly-11,13,13,3);x.fillStyle=it.c;x.fill();txt(fit(it.l,c.x+c.w-16-130-(lx+22),13,"400"),lx+22,ly,13,"400","#232640");txt(val(it.n,tot),c.x+c.w-16,ly,13,"700","#232640","right")})}
+else if(c.t=="col"){const pX=c.x+16,pW=c.w-32,base=c.y+48+176,mx=c.max||Math.max(1,...c.items.map(q=>q.n)),cw=pW/c.items.length,bw=Math.min(60,cw-14);
+ x.strokeStyle="#d9dcec";x.lineWidth=1.5;x.beginPath();x.moveTo(pX,base);x.lineTo(pX+pW,base);x.stroke();
+ c.items.forEach((it,i)=>{const mx2=pX+cw*i+cw/2,h=it.n/mx*122;if(it.n>0){x.beginPath();x.moveTo(mx2-bw/2,base);x.lineTo(mx2-bw/2,base-h+8);x.arcTo(mx2-bw/2,base-h,mx2-bw/2+8,base-h,8);x.lineTo(mx2+bw/2-8,base-h);x.arcTo(mx2+bw/2,base-h,mx2+bw/2,base-h+8,8);x.lineTo(mx2+bw/2,base);x.closePath();x.fillStyle=it.c;x.fill()}
+  txt(it.txt||String(it.n),mx2,base-h-18,14,"700","#232640","center");txt(it.sub||Math.round(pc(it.n,tot))+"%",mx2,base-h-5,11,"400","#6b6f85","center");
+  const ln=wrap2(it.l,cw-6,12);ln.forEach((q,j)=>{if(q)txt(q,mx2,base+20+j*15,12,"400","#6b6f85","center")})})}
+else c.items.forEach((it,i)=>{const[lab,n,t,col,vt]=it,vw=110,ly=c.y+60+i*46;txt(fit(lab,c.w-32,13,"400"),c.x+16,ly,13,"400","#232640");const by=ly+10,bw=c.w-32-vw;rr(c.x+16,by,bw,12,6);x.fillStyle="#eceef8";x.fill();const w=bw*(t?Math.min(1,n/t):0);if(w>0){rr(c.x+16,by,Math.max(w,12),12,6);x.fillStyle=col;x.fill()}txt(vt,c.x+c.w-16,by+11,13,"700","#232640","right")})});
 txt("Score: I loved it = 3, It was okay = 2, Not so much = 1. A respondent's score is the average of their answers.",P,H-14,12,"400","#6b6f85");
 const name="CSF Summary Graphs - "+act.replace(/[\\/:*?"<>|]+/g,"-")+" - "+new Date().toISOString().slice(0,10)+".png",go=u=>{const a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();if(u.slice(0,5)=="blob:")URL.revokeObjectURL(u)},4000);msg.textContent=M("Graphs downloaded as an image.","Na-download ang mga graph bilang larawan.")};
 if(cv.toBlob)cv.toBlob(b=>{if(b)go(URL.createObjectURL(b));else go(cv.toDataURL("image/png"))},"image/png");else go(cv.toDataURL("image/png"))}
