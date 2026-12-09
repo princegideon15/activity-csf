@@ -245,7 +245,13 @@ input[id$="-school"]::placeholder{color:var(--muted);opacity:.85;font-weight:400
 .nostock{margin:0;padding:28px 16px;text-align:center;font-weight:700;color:var(--muted);border:2px dashed var(--line);border-radius:16px}
 #delall{color:var(--err);border-color:var(--err)}#delall:hover{background:var(--err);color:#fff}
 #confcv{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:120}
-.sumpage{max-width:1100px;margin:0 auto;width:100%;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}
+.sumpage{max-width:1100px;margin:0 auto;width:100%;background:var(--card);color:var(--text);border:1.5px solid var(--line);border-radius:22px;box-shadow:var(--shadow)}
+.dl{position:relative}
+.dlm{position:absolute;right:0;top:calc(100% + 6px);min-width:230px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:6px;z-index:20;display:grid;gap:2px}
+.dlm[hidden]{display:none}
+.dlm button{text-align:left;padding:8px 12px;border-radius:10px;font-weight:700;color:var(--text);background:transparent;border:0;min-height:44px;cursor:pointer}
+.dlm button small{display:block;font-weight:500;color:var(--muted);font-size:.78rem}
+.dlm button:hover,.dlm button:focus-visible{background:var(--tint)}
 .sum-msg{margin:0;padding:10px 20px 0;font-weight:700;color:var(--muted)}
 .sum-msg:empty{display:none}
 .sum-h{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
@@ -270,8 +276,6 @@ input[id$="-school"]::placeholder{color:var(--muted);opacity:.85;font-weight:400
 .sum-t th,.sum-t td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
 .sum-t td.sch{white-space:normal;min-width:160px}
 .sum-t thead th{position:sticky;top:0;background:var(--tint);z-index:1}
-.sum-t .sdel{width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.15);color:inherit;font-size:1.1rem;line-height:1;cursor:pointer}
-.sum-t .sdel:hover{background:var(--err);color:#fff}
 .pcw{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .pie{width:160px;height:160px;flex:none;animation:pieIn .8s cubic-bezier(.2,.9,.3,1) both}
 .pie path,.pie circle{stroke:var(--card);stroke-width:2}
@@ -790,7 +794,7 @@ const barRow=(lab,n,t,col,txt,wide)=>`<div class="br${wide?" w":""}"><span class
 const gLab=g=>g=="Male"?L("Male","Lalaki"):g=="Female"?L("Female","Babae"):g?esc(String(g)):L("Not specified","Hindi tinukoy");
 const scCol=x=>BANDS[bandOf(x)][3];
 function ensureSum(){if($("#sumPage"))return;const o=Object.entries(FORMS).map(([id,c])=>`<option value="${id}">${c.name}</option>`).join("");
-document.querySelector("footer").insertAdjacentHTML("beforebegin",`<section id="sumPage" class="sumpage" aria-labelledby="sumT" style="display:none"><div class="sum-h"><div class="sum-tools"><button type="button" class="btn s" id="sumBack">← ${L("Back","Bumalik")}</button><h2 id="sumT">📊 ${L("Submitted CSF Summary","Buod ng Naisumiteng CSF")}</h2></div><div class="sum-tools"><select id="sumFilter" aria-label="${M("Filter by activity","I-filter ayon sa aktibidad")}"><option value="all">${M("All activities","Lahat ng aktibidad")}</option>${o}</select><button type="button" class="btn s" id="sumImport">📥 ${L("Import PDF","I-import ang PDF")}</button><button type="button" class="btn s" id="sumExport">📤 ${L("Export PDF","I-export ang PDF")}</button><button type="button" class="btn s" id="sumGraphs">🖼️ ${L("Download graphs","I-download ang mga graph")}</button><button type="button" class="btn s" id="sumClear">${L("Clear all","Burahin lahat")}</button></div></div><p class="sum-msg" id="sumMsg" role="status" aria-live="polite"></p><input type="file" id="sumFile" accept="application/pdf,.pdf" multiple hidden><div class="sum-b" id="sumBody"></div></section>`)}
+document.querySelector("footer").insertAdjacentHTML("beforebegin",`<section id="sumPage" class="sumpage" aria-labelledby="sumT" style="display:none"><div class="sum-h"><div class="sum-tools"><button type="button" class="btn s" id="sumBack">← ${L("Back","Bumalik")}</button><h2 id="sumT">📊 ${L("Submitted CSF Summary","Buod ng Naisumiteng CSF")}</h2></div><div class="sum-tools"><select id="sumFilter" aria-label="${M("Filter by activity","I-filter ayon sa aktibidad")}"><option value="all">${M("All activities","Lahat ng aktibidad")}</option>${o}</select><button type="button" class="btn s" id="sumImport">📥 ${L("Import PDF","I-import ang PDF")}</button><div class="dl"><button type="button" class="btn s" id="sumDl" aria-haspopup="true" aria-expanded="false" aria-controls="sumDlm">📤 ${L("Download","I-download")} ▾</button><div class="dlm" id="sumDlm" role="menu" hidden><button type="button" role="menuitem" data-dl="graphs">${L("Graphs","Mga graph")}<small>${L("Image (PNG)","Larawan (PNG)")}</small></button><button type="button" role="menuitem" data-dl="list">${L("Summary list","Listahan ng buod")}<small>PDF</small></button><button type="button" role="menuitem" data-dl="all">${L("All","Lahat")}<small>${L("Graphs + list (PDF)","Mga graph + listahan (PDF)")}</small></button></div></div><button type="button" class="btn s" id="sumClear">${L("Clear all","Burahin lahat")}</button></div></div><p class="sum-msg" id="sumMsg" role="status" aria-live="polite"></p><input type="file" id="sumFile" accept="application/pdf,.pdf" multiple hidden><div class="sum-b" id="sumBody"></div></section>`)}
 function renderSummary(){const body=$("#sumBody");if(!body)return;const sel=$("#sumFilter");if(sel)sel.value=sumF;
 const rows=curRows(),n=rows.length;
 if(!subs.length){body.innerHTML=`<div class="sum-empty">${L("No submitted feedback yet. Entries appear here after someone presses SUBMIT, or you can import CSF PDF files with the Import PDF button.","Wala pang naisumiteng feedback. Lalabas dito ang mga entry kapag may nag-SUBMIT, o maaari kang mag-import ng CSF PDF gamit ang Import PDF.")}</div>`;return}
@@ -806,11 +810,11 @@ const bCard=`<div class="sc2"><h3>${L("Respondents by satisfaction level","Mga r
 let xCard="";
 if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)xCard=`<div class="sc2"><h3>${L("Average score by activity","Average na iskor kada aktibidad")}</h3>${cv(ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return{l:FORMS[id].tab,n:m,c:scCol(m),k:rr.length}}),x=>esc(x.l)+"<br>n="+x.k,0,3,x=>x.n.toFixed(2))}</div>`}
 else if(FORMS[sumF]){xCard=`<div class="sc2" style="grid-column:1/-1"><h3>${L("Average score per question","Average na iskor kada tanong")}</h3>${FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return barRow(L(q[0],q[1]),m,3,scCol(m),m.toFixed(2),true)}).join("")}</div>`}
-const tb=rows.map((r,i)=>`<tr><td>${n-i}</td><td>${new Date(r.ts).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc((FORMS[r.id]||{}).tab||String(r.id))}</td><td>${r.name?esc(String(r.name)):"—"}</td><td>${r.age||"—"}</td><td>${gLab(r.sex)}</td><td class="sch">${esc(String(r.school||""))}</td><td><b>${BANDS[bandOf(+r.score)][2]} ${(+r.score).toFixed(2)}</b></td><td><button type="button" class="sdel" data-sdel="${r.ts}" aria-label="${M("Delete entry","Burahin ang entry")}">×</button></td></tr>`).join("");
-body.innerHTML=`<div class="kpis">${kp(L("Submissions","Mga isinumite"),n)}${kp(L("Average score","Average na iskor"),ms.toFixed(2)+" / 3")}${kp(L("Loved it","Gustong-gusto"),pc(aC[0],all.length)+"%")}${kp(L("Average age","Average na edad"),ages.length?mean(ages).toFixed(1):"—")}</div><div class="stats">${gCard}${aCard}${abCard}${sCard}${bCard}${xCard}</div><p class="sum-note">${L("Score: I loved it = 3, It was okay = 2, Not so much = 1. A respondent's score is the average of their answers. Levels: 2.5–3 very satisfied, 2–2.49 satisfied, 1.5–1.99 neutral, below 1.5 dissatisfied.","Iskor: Gustong-gusto ko ito = 3, Ayos lang = 2, Hindi masyado = 1. Ang iskor ng respondent ay ang average ng kanyang mga sagot. Antas: 2.5–3 lubos na nasiyahan, 2–2.49 nasiyahan, 1.5–1.99 neutral, mas mababa sa 1.5 hindi nasiyahan.")}</p><h3 class="sum-h3">${L("All submissions","Lahat ng isinumite")} (${n})</h3><div class="sum-t"><table><thead><tr><th>#</th><th>${L("Submitted","Isinumite")}</th><th>${L("Activity","Aktibidad")}</th><th>${L("Name","Pangalan")}</th><th>${L("Age","Edad")}</th><th>${L("Gender","Kasarian")}</th><th>${L("School / Organization","Paaralan / Organisasyon")}</th><th>${L("Score","Iskor")}</th><th></th></tr></thead><tbody>${tb}</tbody></table></div>`;
+const tb=rows.map((r,i)=>`<tr><td>${n-i}</td><td>${new Date(r.ts).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"})}</td><td>${esc((FORMS[r.id]||{}).tab||String(r.id))}</td><td>${r.name?esc(String(r.name)):"—"}</td><td>${r.age||"—"}</td><td>${gLab(r.sex)}</td><td class="sch">${esc(String(r.school||""))}</td><td><b>${BANDS[bandOf(+r.score)][2]} ${(+r.score).toFixed(2)}</b></td></tr>`).join("");
+body.innerHTML=`<div class="kpis">${kp(L("Submissions","Mga isinumite"),n)}${kp(L("Average score","Average na iskor"),ms.toFixed(2)+" / 3")}${kp(L("Loved it","Gustong-gusto"),pc(aC[0],all.length)+"%")}${kp(L("Average age","Average na edad"),ages.length?mean(ages).toFixed(1):"—")}</div><div class="stats">${gCard}${aCard}${abCard}${sCard}${bCard}${xCard}</div><p class="sum-note">${L("Score: I loved it = 3, It was okay = 2, Not so much = 1. A respondent's score is the average of their answers. Levels: 2.5–3 very satisfied, 2–2.49 satisfied, 1.5–1.99 neutral, below 1.5 dissatisfied.","Iskor: Gustong-gusto ko ito = 3, Ayos lang = 2, Hindi masyado = 1. Ang iskor ng respondent ay ang average ng kanyang mga sagot. Antas: 2.5–3 lubos na nasiyahan, 2–2.49 nasiyahan, 1.5–1.99 neutral, mas mababa sa 1.5 hindi nasiyahan.")}</p><h3 class="sum-h3">${L("All submissions","Lahat ng isinumite")} (${n})</h3><div class="sum-t"><table><thead><tr><th>#</th><th>${L("Submitted","Isinumite")}</th><th>${L("Activity","Aktibidad")}</th><th>${L("Name","Pangalan")}</th><th>${L("Age","Edad")}</th><th>${L("Gender","Kasarian")}</th><th>${L("School / Organization","Paaralan / Organisasyon")}</th><th>${L("Score","Iskor")}</th></tr></thead><tbody>${tb}</tbody></table></div>`;
 requestAnimationFrame(()=>requestAnimationFrame(()=>{body.querySelectorAll(".bar>i").forEach(i=>i.style.width=i.dataset.w+"%");body.querySelectorAll(".cb").forEach(i=>i.style.height=i.dataset.h+"px")}))}
 /* --- export the summary as a PDF (also re-importable) --- */
-async function exportSumPdf(){const rows=curRows(),msg=$("#sumMsg");if(!rows.length){msg.textContent=M("Nothing to export yet.","Wala pang maie-export.");return}
+async function exportSumPdf(mode){mode=mode=="list"?"list":"all";const rows=curRows(),msg=$("#sumMsg");if(!rows.length){msg.textContent=M("Nothing to export yet.","Wala pang maie-export.");return}
 if(!window.PDFLib){msg.textContent=M("The PDF tool did not load. Please reload the page.","Hindi nag-load ang PDF tool. I-reload ang page.");return}
 try{const{PDFDocument,StandardFonts,rgb,PDFName,PDFString}=PDFLib,doc=await PDFDocument.create(),F=await doc.embedFont(StandardFonts.Helvetica),B=await doc.embedFont(StandardFonts.HelveticaBold);
 const W=595.28,HH=841.89,MG=36,safe=t=>String(t==null?"":t).replace(/[–—]/g,"-").replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≤/g,"<=").replace(/[^\x20-\x7E\xA0-\xFF]/g,""),wd=(t,f,z)=>f.widthOfTextAtSize(safe(t),z);
@@ -820,12 +824,12 @@ const T=(t,x,yy,z,f,c)=>pg.drawText(safe(t),{x,y:yy,size:z||9,font:f||F,color:c|
 const foot=()=>T("Page "+pn,W-MG-30,MG-16,8,F,mut);const np=()=>{foot();pg=doc.addPage([W,HH]);y=HH-MG;pn++};
 const need=h=>{if(y-h<MG+10)np()};
 const S=calcStats(rows),act=sumF=="all"?"All activities":(FORMS[sumF]||{}).name||"";
-T("NRCP - Submitted CSF Summary",MG,y,16,B,acc);y-=18;T(act+"   |   Generated "+new Date().toLocaleString()+"   |   "+S.n+" submission"+(S.n==1?"":"s"),MG,y,9,F,mut);y-=22;
+T(mode=="list"?"NRCP - Submitted CSF List":"NRCP - Submitted CSF Summary",MG,y,16,B,acc);y-=18;T(act+"   |   Generated "+new Date().toLocaleString()+"   |   "+S.n+" submission"+(S.n==1?"":"s"),MG,y,9,F,mut);y-=22;
 T("Average score: "+S.ms.toFixed(2)+" / 3     Loved it: "+pc(S.aC[0],S.all.length)+"%     Average age: "+(S.ages.length?mean(S.ages).toFixed(1):"-"),MG,y,10.5,B);y-=18;
 T("Score: I loved it = 3, It was okay = 2, Not so much = 1 (respondent score = average of answers).",MG,y,8,F,mut);y-=22;
 const chart=(title,items)=>{need(22+items.length*15);T(title,MG,y,11,B,acc);y-=15;items.forEach(([lab,n,t,col,txt])=>{pg.drawRectangle({x:MG+110,y:y-2,width:260,height:9,color:rgb(.92,.93,.97)});const w=260*(t?Math.min(1,n/t):0);if(w>0)pg.drawRectangle({x:MG+110,y:y-2,width:w,height:9,color:col||acc});T(cut(lab,F,9,104),MG,y,9);T(txt!=null?txt:n+" ("+pc(n,t)+"%)",MG+378,y,9,B);y-=15});y-=8};
 const hx=h=>rgb(parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255);
-const CD=chartData(rows);
+if(mode!="list"){const CD=chartData(rows);
 const pieBlock=(title,items)=>{const R=46,h=Math.max(R*2+18,items.length*14+18);need(h+26);T(title,MG,y,11,B,acc);y-=14;const cx=MG+R+6,cy=y-R-4,tot=items.reduce((q,z)=>q+z.n,0),sl=sliceAngles(items).filter(q=>q.x.n>0);
  if(!sl.length)pg.drawCircle({x:cx,y:cy,size:R,color:rgb(.92,.93,.97)});else if(sl.length==1)pg.drawCircle({x:cx,y:cy,size:R,color:hx(sl[0].x.c)});
  else sl.forEach(q=>{const x0=R*Math.cos(q.a0),y0=R*Math.sin(q.a0),x1=R*Math.cos(q.a1),y1=R*Math.sin(q.a1),lg=q.a1-q.a0>Math.PI?1:0;pg.drawSvgPath("M0 0 L"+x0.toFixed(2)+" "+y0.toFixed(2)+" A"+R+" "+R+" 0 "+lg+" 1 "+x1.toFixed(2)+" "+y1.toFixed(2)+" Z",{x:cx,y:cy,color:hx(q.x.c),borderColor:rgb(1,1,1),borderWidth:1})});
@@ -836,14 +840,15 @@ const colBlock=(title,items,max)=>{need(170);T(title,MG,y,11,B,acc);y-=14;const 
 pieBlock("Gender",CD.gender);pieBlock("Age groups",CD.age);colBlock("Age distribution",CD.age);colBlock("Satisfaction (all answers)",CD.ans);colBlock("Respondents by satisfaction level",CD.lev);
 if(sumF=="all"){const ids=Object.keys(FORMS).filter(id=>subs.some(r=>r.id==id));if(ids.length>1)colBlock("Average score by activity",ids.map(id=>{const rr=subs.filter(r=>r.id==id),m=mean(rr.map(r=>+r.score));return{l:FORMS[id].tab,n:m,c:scCol(m),txt:m.toFixed(2),sub:"n="+rr.length}}),3)}
 if(FORMS[sumF])chart("Average score per question",FORMS[sumF].q.map((q,i)=>{const m=mean(rows.map(r=>PTS[r.ans[i]]||0));return[q[0],m,3,hx(scCol(m)),m.toFixed(2)]}));
+}
 const cols=[["#",24],["Submitted",76],["Activity",50],["Name",88],["Age",26],["Gender",44],["School / Organization",150],["Score",42]];
 const head=()=>{let x=MG;pg.drawRectangle({x:MG-2,y:y-4,width:W-2*MG+4,height:14,color:rgb(.92,.93,.97)});cols.forEach(([h,w])=>{T(h,x,y,8.5,B);x+=w});y-=16};
 need(60);T("All submissions ("+S.n+")",MG,y,11,B,acc);y-=16;head();
 rows.forEach((r,i)=>{if(y<MG+14){np();head()}let x=MG;const d=[S.n-i,new Date(r.ts).toLocaleString([],{month:"short",day:"numeric",hour:"2-digit",minute:"2-digit"}),(FORMS[r.id]||{}).tab||r.id,r.name||"-",r.age||"-",r.sex||"-",r.school||"",(+r.score).toFixed(2)];cols.forEach(([h,w],j)=>{T(cut(d[j],F,8.5,w-4),x,y,8.5);x+=w});y-=13});
 foot();doc.setTitle("NRCP CSF Summary");doc.setProducer("NRCP CSF");
 doc.getInfoDict().set(PDFName.of("CSFData"),PDFString.of(csfPack({t:"sum",v:1,recs:rows.map(r=>({ts:r.ts,id:r.id,activity:r.activity||"",date:r.date,name:r.name,age:r.age,school:r.school,sex:r.sex,ans:r.ans}))})));
-const bytes=await doc.save(),u=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download="CSF Summary - "+act.replace(/[\\/:*?"<>|]+/g,"-")+" - "+new Date().toISOString().slice(0,10)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);
-msg.textContent=M("Summary exported as PDF.","Na-export ang buod bilang PDF.")}catch(e){msg.textContent=M("Could not export the PDF. Please try again.","Hindi na-export ang PDF. Subukan muli.")}}
+const bytes=await doc.save(),u=URL.createObjectURL(new Blob([bytes],{type:"application/pdf"})),a=document.createElement("a");a.href=u;a.download=(mode=="list"?"CSF List - ":"CSF Summary - ")+act.replace(/[\\/:*?"<>|]+/g,"-")+" - "+new Date().toISOString().slice(0,10)+".pdf";document.body.appendChild(a);a.click();setTimeout(()=>{a.remove();URL.revokeObjectURL(u)},4000);
+msg.textContent=mode=="list"?M("Summary list downloaded as PDF.","Na-download ang listahan ng buod bilang PDF."):M("Full summary (graphs + list) downloaded as PDF.","Na-download ang buong buod (mga graph + listahan) bilang PDF.")}catch(e){msg.textContent=M("Could not export the PDF. Please try again.","Hindi na-export ang PDF. Subukan muli.")}}
 /* --- download the statistics graphs as one report image (PNG) --- */
 function exportGraphsPng(){const rows=curRows(),msg=$("#sumMsg");if(!rows.length){msg.textContent=M("Nothing to download yet.","Wala pang made-download.");return}
 try{const CD=chartData(rows),S=CD.S,act=sumF=="all"?"All activities":(FORMS[sumF]||{}).name||"",SC=2,W=1200,P=40,G=20,CW=(W-2*P-G)/2,NAVY="#2b3990";
@@ -887,14 +892,16 @@ if(on){ensureSum();renderSummary();if(mn)mn.style.display="none";$("#sumPage").s
 else{if(pgx)pgx.style.display="none";if(mn)mn.style.display="";if(bt)bt.style.display="";if(sumOpener&&sumOpener.focus){sumOpener.focus();sumOpener=null}}}
 function leaveSum(){if(sumPushed){sumPushed=false;history.back()}else{history.replaceState(null,"",location.pathname+location.search);route()}}
 addEventListener("hashchange",route);
+function closeDl(){const m=$("#sumDlm");if(m&&!m.hidden){m.hidden=true;$("#sumDl").setAttribute("aria-expanded","false")}}
+document.addEventListener("keydown",e=>{if(e.key=="Escape"){const m=$("#sumDlm");if(m&&!m.hidden){closeDl();$("#sumDl").focus()}}});
 document.addEventListener("click",e=>{const t=e.target;if(!t||!t.closest)return;
 const o=t.closest("#showsum");if(o){sumOpener=o;sumPushed=true;location.hash="#summary";return}
 if(t.closest("#sumBack")){leaveSum();return}
 if(t.closest("#sumImport")){$("#sumFile").click();return}
-if(t.closest("#sumExport")){exportSumPdf();return}
-if(t.closest("#sumGraphs")){exportGraphsPng();return}
-if(t.closest("#sumClear")){if(!subs.length)return;if(!confirm(M("Delete ALL saved submissions? This cannot be undone.","Burahin LAHAT ng naka-save na isinumite? Hindi na ito maibabalik.")))return;subs=[];saveSubs();renderSummary();return}
-const d=t.closest("[data-sdel]");if(d){if(!confirm(M("Delete this entry?","Burahin ang entry na ito?")))return;subs=subs.filter(r=>String(r.ts)!==d.dataset.sdel);saveSubs();renderSummary()}});
+if(t.closest("#sumDl")){const m=$("#sumDlm"),op=m.hidden;m.hidden=!op;$("#sumDl").setAttribute("aria-expanded",op?"true":"false");if(op){const f=m.querySelector("button");if(f)f.focus()}return}
+const dl=t.closest("[data-dl]");if(dl){closeDl();const k=dl.dataset.dl;if(k=="graphs")exportGraphsPng();else exportSumPdf(k=="list"?"list":"all");return}
+closeDl();
+if(t.closest("#sumClear")){if(!subs.length)return;if(!confirm(M("Delete ALL saved submissions? This cannot be undone.","Burahin LAHAT ng naka-save na isinumite? Hindi na ito maibabalik.")))return;subs=[];saveSubs();renderSummary();return}});
 document.addEventListener("change",e=>{const t=e.target;if(!t)return;if(t.id=="sumFilter"){sumF=t.value;renderSummary()}if(t.id=="sumFile"){const fl=[...t.files];t.value="";if(fl.length)importFiles(fl)}});
 route();
 renderGames();applyGameHidden();
